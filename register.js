@@ -1,10 +1,15 @@
-const KEY_STUDENTS = "deutschpulse_candidates_v1";
-
 document.addEventListener("DOMContentLoaded", function() {
   const form = document.getElementById("registerForm");
-  if (!form) return;
+  if (!form || !window.dpSupabase) return;
 
-  form.addEventListener("submit", function() {
+  form.addEventListener("submit", async function(e) {
+    if (form.dataset.dpReady === "1") {
+      form.dataset.dpReady = "";
+      return;
+    }
+
+    e.preventDefault();
+
     const btn = document.getElementById("regBtn");
     const nameEl = document.getElementById("regName");
     const mobileEl = document.getElementById("regMobile");
@@ -20,19 +25,14 @@ document.addEventListener("DOMContentLoaded", function() {
     const slot = slotEl ? slotEl.value : "05:00 PM - 06:00 PM (Mon-Fri)";
     const goal = goalEl ? goalEl.value : "Goethe-Zertifikat A1";
 
+    if (!name || !mobile || !email) return;
+
     const studentId = "DP-" + Math.floor(1000 + Math.random() * 9000);
     const timestamp = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
-    const hidId = document.getElementById("hiddenStudentId");
-    const hidSub = document.getElementById("hiddenSubject");
-    if (hidId) hidId.value = studentId;
-    if (hidSub) hidSub.value = "New DeutschPulse A1 Registration: " + name + " (" + studentId + ")";
-
-    const list = JSON.parse(localStorage.getItem(KEY_STUDENTS) || "[]");
-    list.unshift({
+    const record = {
       id: studentId,
-      timestamp: timestamp,
-      name: name,
+      full_name: name,
       mobile: mobile,
       email: email,
       course: level,
@@ -41,14 +41,37 @@ document.addEventListener("DOMContentLoaded", function() {
       progress: "10%",
       module: "Week 1: German Phonetics and Greetings",
       remarks: "Enrolled for 05:00 PM - 06:00 PM IST Goethe A1 Batch."
-    });
-    localStorage.setItem(KEY_STUDENTS, JSON.stringify(list));
+    };
+
+    const hidId = document.getElementById("hiddenStudentId");
+    const hidSub = document.getElementById("hiddenSubject");
+    if (hidId) hidId.value = studentId;
+    if (hidSub) hidSub.value = "New DeutschPulse A1 Registration: " + name + " (" + studentId + ")";
 
     if (btn) {
-      btn.textContent = "Registered & Email Sent!";
-      btn.classList.remove("bg-brand-gold");
-      btn.classList.add("bg-emerald-600", "text-white");
+      btn.disabled = true;
+      btn.textContent = "Saving Registration...";
     }
+
+    const { error } = await window.dpSupabase.from("candidates").insert([record]);
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(KEY_STUDENTS_CACHE) || "[]");
+      cached.unshift({
+        id: studentId,
+        timestamp: timestamp,
+        name: name,
+        mobile: mobile,
+        email: email,
+        course: level,
+        timing: slot,
+        purpose: goal,
+        progress: record.progress,
+        module: record.module,
+        remarks: record.remarks
+      });
+      localStorage.setItem(KEY_STUDENTS_CACHE, JSON.stringify(cached));
+    } catch (_) {}
 
     const recId = document.getElementById("recId");
     const recName = document.getElementById("recName");
@@ -61,6 +84,16 @@ document.addEventListener("DOMContentLoaded", function() {
     if (recMobile) recMobile.textContent = mobile;
     if (recEmail) recEmail.textContent = email;
     if (recBox) recBox.classList.remove("hidden");
+
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = error ? "Saved Locally (Check Supabase)" : "Registered & Email Sent!";
+      btn.classList.remove("bg-brand-gold", "hover:bg-brand-goldHover", "text-brand-navy");
+      btn.classList.add("bg-emerald-600", "text-white");
+    }
+
+    form.dataset.dpReady = "1";
+    form.submit();
   });
 
   const copyBtn = document.getElementById("copyBtn");
