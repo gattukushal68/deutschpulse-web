@@ -65,7 +65,7 @@ function loadCandidates() {
     .order("created_at", { ascending: false })
     .then(function(res) {
       if (res.error) {
-        console.error(res.error);
+        console.error("Supabase select error:", res.error);
         return;
       }
       candidatesCache = (res.data || []).map(normalizeRow);
