@@ -1,20 +1,20 @@
-let candidatesCache = [];
-const ADMIN_USER = "jaya";
-const ADMIN_PASS = "sree";
-const SESSION_KEY = "deutschpulse_admin_logged_in";
+var candidatesCache = [];
+var ADMIN_USER = "jaya";
+var ADMIN_PASS = "sree";
+var SESSION_KEY = "deutschpulse_admin_logged_in";
 
 function esc(t) {
   return String(t || "")
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """);
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function formatDate(isoOrText) {
   if (!isoOrText) return "";
-  const d = new Date(isoOrText);
-  if (Number.isNaN(d.getTime())) return String(isoOrText);
+  var d = new Date(isoOrText);
+  if (isNaN(d.getTime())) return String(isoOrText);
   return d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 }
 
@@ -35,8 +35,8 @@ function normalizeRow(row) {
 }
 
 function render(list) {
-  const countEl = document.getElementById("totalCount");
-  const tbody = document.getElementById("tableBody");
+  var countEl = document.getElementById("totalCount");
+  var tbody = document.getElementById("tableBody");
   if (countEl) countEl.textContent = list.length;
   if (!tbody) return;
 
@@ -57,54 +57,63 @@ function render(list) {
   }).join("");
 }
 
-async function loadCandidates() {
+function loadCandidates() {
   if (!window.dpSupabase) return;
-  const { data, error } = await window.dpSupabase
+  window.dpSupabase
     .from("candidates")
     .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  candidatesCache = (data || []).map(normalizeRow);
-  const q = (document.getElementById("searchInput")?.value || "").toLowerCase();
-  const filtered = q
-    ? candidatesCache.filter(function(s) {
-        return (s.name + s.mobile + s.email + s.id + s.purpose).toLowerCase().includes(q);
-      })
-    : candidatesCache;
-  render(filtered);
+    .order("created_at", { ascending: false })
+    .then(function(res) {
+      if (res.error) {
+        console.error(res.error);
+        return;
+      }
+      candidatesCache = (res.data || []).map(normalizeRow);
+      var searchEl = document.getElementById("searchInput");
+      var q = searchEl ? searchEl.value.toLowerCase() : "";
+      var filtered = q
+        ? candidatesCache.filter(function(s) {
+            return (s.name + s.mobile + s.email + s.id + s.purpose).toLowerCase().indexOf(q) !== -1;
+          })
+        : candidatesCache;
+      render(filtered);
+    });
 }
 
 function showDashboard() {
-  document.getElementById("loginGate")?.classList.add("hidden");
-  document.getElementById("dashboardView")?.classList.remove("hidden");
+  var gate = document.getElementById("loginGate");
+  var dash = document.getElementById("dashboardView");
+  if (gate) gate.classList.add("hidden");
+  if (dash) dash.classList.remove("hidden");
   loadCandidates();
 }
 
 function showLogin() {
-  document.getElementById("dashboardView")?.classList.add("hidden");
-  document.getElementById("loginGate")?.classList.remove("hidden");
+  var gate = document.getElementById("loginGate");
+  var dash = document.getElementById("dashboardView");
+  if (dash) dash.classList.add("hidden");
+  if (gate) gate.classList.remove("hidden");
 }
 
 document.addEventListener("DOMContentLoaded", function() {
-  if (sessionStorage.getItem(SESSION_KEY) === "1") {
-    showDashboard();
-  }
+  try {
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      showDashboard();
+    }
+  } catch (_) {}
 
-  const loginForm = document.getElementById("adminLoginForm");
+  var loginForm = document.getElementById("adminLoginForm");
   if (loginForm) {
     loginForm.addEventListener("submit", function(e) {
       e.preventDefault();
-      const u = (document.getElementById("adminUser")?.value || "").trim().toLowerCase();
-      const p = document.getElementById("adminPass")?.value || "";
-      const err = document.getElementById("loginErr");
+      var uEl = document.getElementById("adminUser");
+      var pEl = document.getElementById("adminPass");
+      var err = document.getElementById("loginErr");
+      var u = uEl ? uEl.value.trim().toLowerCase() : "";
+      var p = pEl ? pEl.value : "";
 
       if (u === ADMIN_USER && p === ADMIN_PASS) {
-        sessionStorage.setItem(SESSION_KEY, "1");
+        try { sessionStorage.setItem(SESSION_KEY, "1"); } catch (_) {}
         if (err) err.classList.add("hidden");
         showDashboard();
       } else if (err) {
@@ -114,107 +123,143 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-  document.getElementById("logoutBtn")?.addEventListener("click", function() {
-    sessionStorage.removeItem(SESSION_KEY);
-    const pEl = document.getElementById("adminPass");
-    if (pEl) pEl.value = "";
-    showLogin();
-  });
+  var logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", function() {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+      var pEl = document.getElementById("adminPass");
+      if (pEl) pEl.value = "";
+      showLogin();
+    });
+  }
 
-  document.getElementById("searchInput")?.addEventListener("keyup", function() {
-    const q = this.value.toLowerCase();
-    render(candidatesCache.filter(function(s) {
-      return (s.name + s.mobile + s.email + s.id + s.purpose).toLowerCase().includes(q);
-    }));
-  });
+  var searchInput = document.getElementById("searchInput");
+  if (searchInput) {
+    searchInput.addEventListener("keyup", function() {
+      var q = this.value.toLowerCase();
+      render(candidatesCache.filter(function(s) {
+        return (s.name + s.mobile + s.email + s.id + s.purpose).toLowerCase().indexOf(q) !== -1;
+      }));
+    });
+  }
 
-  document.getElementById("addManualBtn")?.addEventListener("click", function() {
-    document.getElementById("modalTitle").textContent = "Add Candidate";
-    document.getElementById("editId").value = "";
-    document.getElementById("editName").value = "";
-    document.getElementById("editMobile").value = "";
-    document.getElementById("editEmail").value = "";
-    document.getElementById("editProgress").value = "10%";
-    document.getElementById("editModule").value = "Week 1: German Phonetics and Greetings";
-    document.getElementById("editRemarks").value = "";
-    document.getElementById("editModal").classList.remove("hidden");
-  });
-
-  document.getElementById("tableBody")?.addEventListener("click", async function(e) {
-    const eb = e.target.closest(".edit-btn");
-    if (eb) {
-      const s = candidatesCache.find(function(x) { return x.id === eb.getAttribute("data-edit"); });
-      if (!s) return;
-      document.getElementById("modalTitle").textContent = "Edit " + s.name;
-      document.getElementById("editId").value = s.id;
-      document.getElementById("editName").value = s.name;
-      document.getElementById("editMobile").value = s.mobile;
-      document.getElementById("editEmail").value = s.email;
-      document.getElementById("editProgress").value = s.progress || "10%";
-      document.getElementById("editModule").value = s.module || "";
-      document.getElementById("editRemarks").value = s.remarks || "";
+  var addManualBtn = document.getElementById("addManualBtn");
+  if (addManualBtn) {
+    addManualBtn.addEventListener("click", function() {
+      document.getElementById("modalTitle").textContent = "Add Candidate";
+      document.getElementById("editId").value = "";
+      document.getElementById("editName").value = "";
+      document.getElementById("editMobile").value = "";
+      document.getElementById("editEmail").value = "";
+      document.getElementById("editProgress").value = "10%";
+      document.getElementById("editModule").value = "Week 1: German Phonetics and Greetings";
+      document.getElementById("editRemarks").value = "";
       document.getElementById("editModal").classList.remove("hidden");
-      return;
-    }
+    });
+  }
 
-    const db = e.target.closest(".del-btn");
-    if (db && confirm("Delete this candidate?")) {
-      const id = db.getAttribute("data-del");
-      const { error } = await window.dpSupabase.from("candidates").delete().eq("id", id);
-      if (!error) {
-        await loadCandidates();
+  var tableBody = document.getElementById("tableBody");
+  if (tableBody) {
+    tableBody.addEventListener("click", function(e) {
+      var eb = e.target.closest(".edit-btn");
+      if (eb) {
+        var editTargetId = eb.getAttribute("data-edit");
+        var s = null;
+        for (var i = 0; i < candidatesCache.length; i++) {
+          if (candidatesCache[i].id === editTargetId) {
+            s = candidatesCache[i];
+            break;
+          }
+        }
+        if (!s) return;
+        document.getElementById("modalTitle").textContent = "Edit " + s.name;
+        document.getElementById("editId").value = s.id;
+        document.getElementById("editName").value = s.name;
+        document.getElementById("editMobile").value = s.mobile;
+        document.getElementById("editEmail").value = s.email;
+        document.getElementById("editProgress").value = s.progress || "10%";
+        document.getElementById("editModule").value = s.module || "";
+        document.getElementById("editRemarks").value = s.remarks || "";
+        document.getElementById("editModal").classList.remove("hidden");
+        return;
       }
-    }
-  });
 
-  document.getElementById("closeEditModal")?.addEventListener("click", function() {
-    document.getElementById("editModal").classList.add("hidden");
-  });
+      var db = e.target.closest(".del-btn");
+      if (db && confirm("Delete this candidate?") && window.dpSupabase) {
+        var delId = db.getAttribute("data-del");
+        window.dpSupabase
+          .from("candidates")
+          .delete()
+          .eq("id", delId)
+          .then(function(res) {
+            if (!res.error) {
+              loadCandidates();
+            }
+          });
+      }
+    });
+  }
 
-  document.getElementById("editForm")?.addEventListener("submit", async function(e) {
-    e.preventDefault();
-    const id = document.getElementById("editId").value;
-    const payload = {
-      id: id || ("DP-" + Math.floor(1000 + Math.random() * 9000)),
-      full_name: document.getElementById("editName").value.trim(),
-      mobile: document.getElementById("editMobile").value.trim(),
-      email: document.getElementById("editEmail").value.trim(),
-      course: "German A1 (Rs 6,000 / 2 Mos)",
-      timing: "05:00 PM - 06:00 PM (Mon-Fri)",
-      purpose: "Goethe-Zertifikat A1",
-      progress: document.getElementById("editProgress").value,
-      module: document.getElementById("editModule").value.trim(),
-      remarks: document.getElementById("editRemarks").value.trim()
-    };
-
-    const { error } = id
-      ? await window.dpSupabase.from("candidates").update(payload).eq("id", id)
-      : await window.dpSupabase.from("candidates").insert([payload]);
-
-    if (!error) {
+  var closeEditModal = document.getElementById("closeEditModal");
+  if (closeEditModal) {
+    closeEditModal.addEventListener("click", function() {
       document.getElementById("editModal").classList.add("hidden");
-      await loadCandidates();
-    }
-  });
+    });
+  }
 
-  document.getElementById("exportCsvBtn")?.addEventListener("click", function() {
-    if (!candidatesCache.length) return alert("No records to export.");
-    const headers = ["ID", "Date", "Name", "Mobile", "Email", "Course", "Timing", "Purpose", "Progress", "Module", "Remarks"].join(",");
-    const lines = [headers];
-    for (let i = 0; i < candidatesCache.length; i++) {
-      const s = candidatesCache[i];
-      const cols = [s.id, s.timestamp, s.name, s.mobile, s.email, s.course, s.timing, s.purpose, s.progress, s.module, s.remarks]
-        .map(function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; });
-      lines.push(cols.join(","));
-    }
-    const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "DeutschPulse_Candidates.csv";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  });
+  var editForm = document.getElementById("editForm");
+  if (editForm) {
+    editForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      if (!window.dpSupabase) return;
+      var id = document.getElementById("editId").value;
+      var payload = {
+        id: id || ("DP-" + Math.floor(1000 + Math.random() * 9000)),
+        full_name: document.getElementById("editName").value.trim(),
+        mobile: document.getElementById("editMobile").value.trim(),
+        email: document.getElementById("editEmail").value.trim(),
+        course: "German A1 (Rs 6,000 / 2 Mos)",
+        timing: "05:00 PM - 06:00 PM (Mon-Fri)",
+        purpose: "Goethe-Zertifikat A1",
+        progress: document.getElementById("editProgress").value,
+        module: document.getElementById("editModule").value.trim(),
+        remarks: document.getElementById("editRemarks").value.trim()
+      };
+
+      var req = id
+        ? window.dpSupabase.from("candidates").update(payload).eq("id", id)
+        : window.dpSupabase.from("candidates").insert([payload]);
+
+      req.then(function(res) {
+        if (!res.error) {
+          document.getElementById("editModal").classList.add("hidden");
+          loadCandidates();
+        }
+      });
+    });
+  }
+
+  var exportCsvBtn = document.getElementById("exportCsvBtn");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", function() {
+      if (!candidatesCache.length) return alert("No records to export.");
+      var headers = ["ID", "Date", "Name", "Mobile", "Email", "Course", "Timing", "Purpose", "Progress", "Module", "Remarks"].join(",");
+      var lines = [headers];
+      for (var i = 0; i < candidatesCache.length; i++) {
+        var s = candidatesCache[i];
+        var cols = [s.id, s.timestamp, s.name, s.mobile, s.email, s.course, s.timing, s.purpose, s.progress, s.module, s.remarks]
+          .map(function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; });
+        lines.push(cols.join(","));
+      }
+      var blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "DeutschPulse_Candidates.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
 });
