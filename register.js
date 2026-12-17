@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", function() {
       btn.textContent = "Submitting Registration...";
     }
 
-    var finishSubmission = function() {
+    var done = function() {
       var recId = document.getElementById("recId");
       var recName = document.getElementById("recName");
       var recMobile = document.getElementById("recMobile");
@@ -82,15 +82,15 @@ document.addEventListener("DOMContentLoaded", function() {
         .insert([record])
         .then(function(res) {
           if (res && res.error) {
-            console.error("Supabase insert failed:", res.error);
+            console.error("Supabase insert error:", res.error);
           }
-          finishSubmission();
+          done();
         }, function(err) {
-          console.error("Supabase request error:", err);
-          finishSubmission();
+          console.error("Supabase network error:", err);
+          done();
         });
     } else {
-      finishSubmission();
+      done();
     }
   });
 
