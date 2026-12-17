@@ -31,7 +31,7 @@
     </a>
     <div class="flex items-center gap-3">
       <a href="register.html" class="px-3.5 py-2 rounded-xl bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-xs font-semibold">Registration Page</a>
-      <a href="index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">← Back to Main Website</a>
+      <a href="index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">&larr; Back to Main Website</a>
     </div>
   </header>
 
@@ -39,15 +39,15 @@
     <div class="bg-brand-deep border border-slate-800 rounded-3xl p-8 shadow-2xl">
       <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider">Tutor Access</span>
       <h1 class="font-display font-bold text-2xl text-white mt-3">Admin Login</h1>
-      <p class="text-xs text-slate-400 mt-1 mb-6">Sign in to manage registered German A1 candidates.</p>
+      <p class="text-xs text-slate-400 mt-1 mb-6">Sign in to view and manage registered German A1 candidates.</p>
       <form id="adminLoginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1" for="adminUser">Username</label>
-          <input type="text" id="adminUser" required placeholder="jaya" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-gold">
+          <input type="text" id="adminUser" required placeholder="Username" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-gold">
         </div>
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1" for="adminPass">Password</label>
-          <input type="password" id="adminPass" required placeholder="Enter password" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-gold">
+          <input type="password" id="adminPass" required placeholder="Password" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-gold">
         </div>
         <p id="loginErr" class="hidden text-xs text-red-400 bg-red-950/60 border border-red-800 p-2.5 rounded-xl"></p>
         <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-gold hover:bg-brand-goldHover text-brand-navy font-bold text-sm transition">
@@ -60,7 +60,7 @@
   <section id="dashboardView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
       <div>
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Registered Candidates & Progress</h2>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Registered Candidates &amp; Progress</h2>
         <p class="text-xs text-slate-400 mt-1">Logged in as <strong>P. Jayasree</strong> • Connected to <strong>Supabase</strong> • Emails route to <strong>deutschlearning@gmail.com</strong></p>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -81,11 +81,11 @@
       <table class="w-full text-left border-collapse text-xs sm:text-sm">
         <thead>
           <tr class="bg-slate-900 text-slate-300 uppercase text-xs">
-            <th class="p-4">ID & Date</th>
+            <th class="p-4">ID &amp; Date</th>
             <th class="p-4">Candidate Details</th>
             <th class="p-4">Purpose</th>
             <th class="p-4">Progress</th>
-            <th class="p-4">Module & Remarks</th>
+            <th class="p-4">Module &amp; Remarks</th>
             <th class="p-4 text-center">Actions</th>
           </tr>
         </thead>
