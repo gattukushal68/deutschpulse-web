@@ -42,11 +42,11 @@
       <p class="text-xs text-slate-400 mt-1 mb-6">Sign in to manage registered German A1 candidates.</p>
       <form id="adminLoginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Username</label>
-          <input type="text" id="adminUser" required placeholder="jayasree" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-gold">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1" for="adminUser">Username</label>
+          <input type="text" id="adminUser" required placeholder="jaya" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-gold">
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Password</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1" for="adminPass">Password</label>
           <input type="password" id="adminPass" required placeholder="Enter password" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-gold">
         </div>
         <p id="loginErr" class="hidden text-xs text-red-400 bg-red-950/60 border border-red-800 p-2.5 rounded-xl"></p>
@@ -61,12 +61,11 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
       <div>
         <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Registered Candidates & Progress</h2>
-        <p class="text-xs text-slate-400 mt-1">Logged in as <strong>P. Jayasree</strong> • Registrations also email to <strong>deutschlearning@gmail.com</strong></p>
+        <p class="text-xs text-slate-400 mt-1">Logged in as <strong>P. Jayasree</strong> • Connected to <strong>Supabase</strong> • Emails route to <strong>deutschlearning@gmail.com</strong></p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button type="button" id="addManualBtn" class="px-3.5 py-2 rounded-xl bg-brand-gold text-brand-navy text-xs font-bold">+ Add Candidate</button>
         <button type="button" id="exportCsvBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">Export CSV</button>
-        <button type="button" id="openPassBtn" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">Change Password</button>
         <button type="button" id="logoutBtn" class="px-3.5 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold">Logout</button>
       </div>
     </div>
@@ -105,21 +104,21 @@
       <form id="editForm" class="space-y-3">
         <input type="hidden" id="editId">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+          <label class="block text-xs text-slate-400 mb-1" for="editName">Full Name</label>
           <input type="text" id="editName" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Mobile</label>
+            <label class="block text-xs text-slate-400 mb-1" for="editMobile">Mobile</label>
             <input type="text" id="editMobile" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Email</label>
+            <label class="block text-xs text-slate-400 mb-1" for="editEmail">Email</label>
             <input type="email" id="editEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
           </div>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Progress</label>
+          <label class="block text-xs text-slate-400 mb-1" for="editProgress">Progress</label>
           <select id="editProgress" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
             <option value="10%">10% (Week 1)</option>
             <option value="25%">25% (Week 2)</option>
@@ -132,11 +131,11 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Current Module</label>
+          <label class="block text-xs text-slate-400 mb-1" for="editModule">Current Module</label>
           <input type="text" id="editModule" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Remarks</label>
+          <label class="block text-xs text-slate-400 mb-1" for="editRemarks">Remarks</label>
           <textarea id="editRemarks" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">Save Record</button>
@@ -144,23 +143,8 @@
     </div>
   </div>
 
-  <!-- Change Password Modal -->
-  <div id="passModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-brand-deep border border-slate-700 w-full max-w-md rounded-3xl p-6 space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="font-display font-bold text-lg text-white">Change Admin Password</h3>
-        <button type="button" id="closePassModal" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
-      </div>
-      <form id="passForm" class="space-y-3">
-        <input type="password" id="curPass" required placeholder="Current Password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
-        <input type="password" id="newPass" required minlength="4" placeholder="New Password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
-        <input type="password" id="cnfPass" required minlength="4" placeholder="Confirm New Password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
-        <p id="passMsg" class="hidden text-xs p-2 rounded-lg"></p>
-        <button type="submit" class="w-full py-3 rounded-xl bg-brand-gold text-brand-navy font-bold text-sm">Update Password</button>
-      </form>
-    </div>
-  </div>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
