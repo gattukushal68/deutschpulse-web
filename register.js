@@ -1,5 +1,27 @@
 document.addEventListener("DOMContentLoaded", function() {
   var form = document.getElementById("registerForm");
+  var levelEl = document.getElementById("regLevel");
+  var slotEl = document.getElementById("regSlot");
+
+  function syncTiming() {
+    if (!levelEl || !slotEl) return;
+    var selected = levelEl.options[levelEl.selectedIndex];
+    if (selected && selected.getAttribute("data-timing")) {
+      slotEl.value = selected.getAttribute("data-timing");
+    }
+  }
+
+  if (levelEl && slotEl) {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("batch") === "jan2027") {
+      levelEl.selectedIndex = 1;
+    } else if (params.get("batch") === "evening") {
+      levelEl.selectedIndex = 0;
+    }
+    syncTiming();
+    levelEl.addEventListener("change", syncTiming);
+  }
+
   if (!form) return;
 
   form.addEventListener("submit", function(e) {
@@ -14,8 +36,6 @@ document.addEventListener("DOMContentLoaded", function() {
     var nameEl = document.getElementById("regName");
     var mobileEl = document.getElementById("regMobile");
     var emailEl = document.getElementById("regEmail");
-    var levelEl = document.getElementById("regLevel");
-    var slotEl = document.getElementById("regSlot");
     var goalEl = document.getElementById("regGoal");
 
     var name = nameEl ? nameEl.value.trim() : "";
@@ -39,13 +59,13 @@ document.addEventListener("DOMContentLoaded", function() {
       purpose: goal,
       progress: "10%",
       module: "Week 1: German Phonetics and Greetings",
-      remarks: "Enrolled for 05:00 PM - 06:00 PM IST Goethe A1 Batch."
+      remarks: "Enrolled for " + level + " | " + slot
     };
 
     var hidId = document.getElementById("hiddenStudentId");
     var hidSub = document.getElementById("hiddenSubject");
     if (hidId) hidId.value = studentId;
-    if (hidSub) hidSub.value = "New DeutschPulse A1 Registration: " + name + " (" + studentId + ")";
+    if (hidSub) hidSub.value = "New DeutschPulse A1 Registration: " + name + " (" + studentId + ") - " + level;
 
     if (btn) {
       btn.disabled = true;
@@ -57,12 +77,16 @@ document.addEventListener("DOMContentLoaded", function() {
       var recName = document.getElementById("recName");
       var recMobile = document.getElementById("recMobile");
       var recEmail = document.getElementById("recEmail");
+      var recCourse = document.getElementById("recCourse");
+      var recTiming = document.getElementById("recTiming");
       var recBox = document.getElementById("receiptBox");
 
       if (recId) recId.textContent = studentId;
       if (recName) recName.textContent = name;
       if (recMobile) recMobile.textContent = mobile;
       if (recEmail) recEmail.textContent = email;
+      if (recCourse) recCourse.textContent = level;
+      if (recTiming) recTiming.textContent = slot;
       if (recBox) recBox.classList.remove("hidden");
 
       if (btn) {
@@ -101,7 +125,9 @@ document.addEventListener("DOMContentLoaded", function() {
       var name = document.getElementById("recName") ? document.getElementById("recName").textContent : "";
       var mobile = document.getElementById("recMobile") ? document.getElementById("recMobile").textContent : "";
       var email = document.getElementById("recEmail") ? document.getElementById("recEmail").textContent : "";
-      var text = "DeutschPulse A1 Registration | ID: " + id + " | Name: " + name + " | Mobile: " + mobile + " | Email: " + email + " | Timing: 5:00 PM - 6:00 PM IST | Tutor: P. Jayasree";
+      var course = document.getElementById("recCourse") ? document.getElementById("recCourse").textContent : "";
+      var timing = document.getElementById("recTiming") ? document.getElementById("recTiming").textContent : "";
+      var text = "DeutschPulse A1 Registration | ID: " + id + " | Name: " + name + " | Mobile: " + mobile + " | Email: " + email + " | Course: " + course + " | Timing: " + timing + " | Tutor: P. Jayasree";
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text);
       }
