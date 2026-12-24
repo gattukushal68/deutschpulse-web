@@ -48,7 +48,7 @@ function render(list) {
   tbody.innerHTML = list.map(function(s) {
     return '<tr class="hover:bg-slate-900/50">' +
       '<td class="p-4"><span class="px-2 py-0.5 rounded bg-brand-gold/20 text-brand-gold font-mono text-xs font-bold">' + esc(s.id) + '</span><div class="text-[11px] text-slate-400 mt-1">' + esc(s.timestamp) + '</div></td>' +
-      '<td class="p-4"><div class="font-bold text-white">' + esc(s.name) + '</div><div class="text-xs text-emerald-400">' + esc(s.mobile) + '</div><div class="text-xs text-slate-300">' + esc(s.email) + '</div><div class="text-[11px] text-slate-400 mt-0.5">' + esc(s.timing) + '</div></td>' +
+      '<td class="p-4"><div class="font-bold text-white">' + esc(s.name) + '</div><div class="text-xs text-emerald-400">' + esc(s.mobile) + '</div><div class="text-xs text-slate-300">' + esc(s.email) + '</div><div class="text-[11px] text-brand-gold mt-0.5">' + esc(s.course) + '</div><div class="text-[11px] text-slate-400">' + esc(s.timing) + '</div></td>' +
       '<td class="p-4 text-xs text-slate-300">' + esc(s.purpose) + '</td>' +
       '<td class="p-4"><span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">' + esc(s.progress) + '</span></td>' +
       '<td class="p-4 text-xs"><div class="text-brand-gold font-semibold">' + esc(s.module) + '</div><div class="text-slate-400 mt-1">' + esc(s.remarks) + '</div></td>' +
@@ -73,7 +73,7 @@ function loadCandidates() {
       var q = searchEl ? searchEl.value.toLowerCase() : "";
       var filtered = q
         ? candidatesCache.filter(function(s) {
-            return (s.name + s.mobile + s.email + s.id + s.purpose).toLowerCase().indexOf(q) !== -1;
+            return (s.name + s.mobile + s.email + s.id + s.course + s.purpose).toLowerCase().indexOf(q) !== -1;
           })
         : candidatesCache;
       render(filtered);
@@ -138,7 +138,7 @@ document.addEventListener("DOMContentLoaded", function() {
     searchInput.addEventListener("keyup", function() {
       var q = this.value.toLowerCase();
       render(candidatesCache.filter(function(s) {
-        return (s.name + s.mobile + s.email + s.id + s.purpose).toLowerCase().indexOf(q) !== -1;
+        return (s.name + s.mobile + s.email + s.id + s.course + s.purpose).toLowerCase().indexOf(q) !== -1;
       }));
     });
   }
@@ -213,14 +213,24 @@ document.addEventListener("DOMContentLoaded", function() {
       e.preventDefault();
       if (!window.dpSupabase) return;
       var id = document.getElementById("editId").value;
+      var existing = null;
+      if (id) {
+        for (var i = 0; i < candidatesCache.length; i++) {
+          if (candidatesCache[i].id === id) {
+            existing = candidatesCache[i];
+            break;
+          }
+        }
+      }
+
       var payload = {
         id: id || ("DP-" + Math.floor(1000 + Math.random() * 9000)),
         full_name: document.getElementById("editName").value.trim(),
         mobile: document.getElementById("editMobile").value.trim(),
         email: document.getElementById("editEmail").value.trim(),
-        course: "German A1 (Rs 6,000 / 2 Mos)",
-        timing: "05:00 PM - 06:00 PM (Mon-Fri)",
-        purpose: "Goethe-Zertifikat A1",
+        course: existing ? existing.course : "German A1 (Rs 6,000 / 2 Mos)",
+        timing: existing ? existing.timing : "05:00 PM - 06:00 PM (Mon-Fri)",
+        purpose: existing ? existing.purpose : "Goethe-Zertifikat A1",
         progress: document.getElementById("editProgress").value,
         module: document.getElementById("editModule").value.trim(),
         remarks: document.getElementById("editRemarks").value.trim()
